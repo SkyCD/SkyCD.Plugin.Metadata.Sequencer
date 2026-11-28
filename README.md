@@ -15,11 +15,11 @@ Open **Options → Plugins → Browse** in SkyCD 3. Search for **Sequencer Metad
 - [LMMS Project (`.mmp`, `.mmpz`)](https://docs.lmms.io/user-manual/)
 - [Rosegarden Project (`.rg`)](https://www.rosegardenmusic.com/wiki/doc:manual-en)
 - [Qtractor Session (`.qtr`)](https://qtractor.org/)
-- [Tracktion Waveform Edit (`.tracktionedit`)](https://www.tracktion.com/training)
-- [Hydrogen Song (`.h2song`)](https://hydrogen-music.org/documentation/)
+- [Tracktion Waveform Edit (`.tracktionedit`)](https://assets.tracktion.com/pdf/2024/waveform-user-guide-2024.pdf)
+- [Hydrogen Song (`.h2song`)](https://hydrogen-music.org/documentation/manual_1.1/manual_en_chunked/ch20.html)
 - [Standard MIDI (`.mid`, `.midi`), KAR karaoke (`.kar`), and RIFF MIDI (`.rmi`)](https://www.loc.gov/preservation/digital/formats/fdd/fdd000119.shtml)
 - [Tracker modules (`.mod`, `.nst`, `.wow`, `.xm`, `.s3m`, `.it`, `.mptm`, `.mo3`)](https://wiki.openmpt.org/Manual%3A_Module_formats)
-- [Renoise Song (`.xrns`)](https://tutorials.renoise.com/wiki/Loading_and_Saving)
+- [Renoise Song (`.xrns`)](https://tutorials.renoise.com/wiki/Disk_Browser)
 
 ## Run the tests
 
