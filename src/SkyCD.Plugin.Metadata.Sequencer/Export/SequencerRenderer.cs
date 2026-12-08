@@ -1,7 +1,6 @@
 using System.Globalization;
 using SkiaSharp;
 using SkyCD.Plugin.Metadata.Sequencer.Models;
-using SkyCD.Plugin.Preview.Export;
 
 namespace SkyCD.Plugin.Metadata.Sequencer.Export;
 
@@ -47,7 +46,8 @@ internal static class SequencerRenderer
         }
 
         using var image = surface.Snapshot();
-        return PreviewArtifactEncoder.EncodePng(image);
+        using var encoded = image.Encode(SKEncodedImageFormat.Png, 100);
+        return encoded?.ToArray();
 
         void DrawText(string text, float x, float baseline, float size, float width = 472)
         {
