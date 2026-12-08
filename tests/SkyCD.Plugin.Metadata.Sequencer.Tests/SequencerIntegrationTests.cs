@@ -213,12 +213,14 @@ public sealed class SequencerIntegrationTests
         return output.ToArray();
     }
 
-    private static async Task<Dictionary<string, MediaMetadataValue>> Extract(IMediaMetadataCapability plugin, string extension, byte[] bytes)
+    private static async Task<Dictionary<string, MediaMetadataValue>> Extract(IMetadataGatherer plugin, string extension, byte[] bytes)
     {
-        Assert.Equal(10, plugin.Descriptor.Priority);
-        Assert.Equal("skycd.sequencer.metadata", plugin.Descriptor.Schema.Id);
-        var result = await plugin.ExtractAsync(new(extension, null, bytes.Length), new Source(bytes), null, TestContextToken);
-        return result.Values.ToDictionary(value => value.Key);
+        Assert.Equal(10, plugin.FileDescriptor!.Priority);
+        Assert.Equal("skycd.sequencer.metadata", plugin.FileDescriptor!.Schema.Id);
+        var item = new MediaItem(extension, null, bytes.Length);
+        var result = await plugin.GatherAsync(MetadataTarget.Text(extension), item.Properties,
+            new MetadataGatheringInput { File = item, FileSource = new Source(bytes) }, TestContextToken);
+        return Assert.IsType<MediaExtractionResult>(result.Extraction).Values.ToDictionary(value => value.Key);
     }
 
     private static async Task AssertPreview(IMediaPreviewCapability plugin, string extension, byte[] bytes)
