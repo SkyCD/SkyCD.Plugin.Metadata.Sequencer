@@ -1,16 +1,14 @@
-using SkyCD.SDK.Capabilities.Media;
-
 namespace SkyCD.Plugin.Metadata.Sequencer.Models;
 
 internal sealed class SequencerFacts(string kind, string format)
 {
-    private readonly Dictionary<string, MediaMetadataValue> values = new()
+    private readonly Dictionary<string, object> values = new()
     {
-        ["Kind"] = new("Kind", MediaMetadataType.Text, Text: kind),
-        ["Format"] = new("Format", MediaMetadataType.Text, Text: format)
+        ["Kind"] = kind,
+        ["Format"] = format
     };
 
-    internal IReadOnlyCollection<MediaMetadataValue> Values => values.Values;
+    internal IReadOnlyDictionary<string, object> Values => values;
     internal List<string> Names { get; } = [];
 
     internal void Text(string key, string? value)
@@ -20,18 +18,18 @@ internal sealed class SequencerFacts(string kind, string format)
 
         var cleaned = Clean(value);
         if (cleaned.Length > 0)
-            values[key] = new(key, MediaMetadataType.Text, Text: cleaned);
+            values[key] = cleaned;
     }
 
-    internal void Integer(string key, long value) => values[key] = new(key, MediaMetadataType.Integer, Integer: value);
+    internal void Integer(string key, long value) => values[key] = value;
 
     internal void Number(string key, double value)
     {
         if (double.IsFinite(value) && value >= 0)
-            values[key] = new(key, MediaMetadataType.Number, Number: value);
+            values[key] = value;
     }
 
-    internal void Boolean(string key, bool value) => values[key] = new(key, MediaMetadataType.Boolean, Boolean: value);
+    internal void Boolean(string key, bool value) => values[key] = value;
 
     internal void AddNames(IEnumerable<string?> names, int limit) =>
         Names.AddRange(names.Where(name => name is not null).Select(name => Clean(name!))
