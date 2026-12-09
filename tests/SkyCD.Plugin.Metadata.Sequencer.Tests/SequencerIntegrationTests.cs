@@ -21,7 +21,7 @@ public sealed class SequencerIntegrationTests
     {
         var bytes = Encoding.UTF8.GetBytes(xml);
         var result = await Extract(new SequencerProjectMetadataPlugin(), extension, bytes);
-        Assert.Equal(tempo, result["Tempo"].Number);
+        Assert.Equal(tempo, (double)result["Tempo"]);
     }
 
     [Fact]
@@ -40,11 +40,11 @@ public sealed class SequencerIntegrationTests
             >
             """u8.ToArray();
         var facts = await Extract(new SequencerProjectMetadataPlugin(), ".rpp", bytes);
-        Assert.Equal("7.0/win64", facts["ApplicationVersion"].Text);
-        Assert.Equal(1, facts["TrackCount"].Integer);
-        Assert.Equal(1, facts["ClipCount"].Integer);
-        Assert.Equal(1, facts["MarkerCount"].Integer);
-        Assert.Equal(48000, facts["SampleRate"].Integer);
+        Assert.Equal("7.0/win64", (string)facts["ApplicationVersion"]);
+        Assert.Equal(1, (long)facts["TrackCount"]);
+        Assert.Equal(1, (long)facts["ClipCount"]);
+        Assert.Equal(1, (long)facts["MarkerCount"]);
+        Assert.Equal(48000, (long)facts["SampleRate"]);
         await AssertPreview(new SequencerProjectPreviewPlugin(), ".rpp", bytes);
     }
 
@@ -60,9 +60,9 @@ public sealed class SequencerIntegrationTests
         bytes[18] = 20;
         new byte[] { 65, 1, 0, 156, 0xc0, 0xd4, 1, 0, 194, 7, 65 }.CopyTo(bytes, 22);
         var facts = await Extract(new SequencerProjectMetadataPlugin(), ".flp", bytes);
-        Assert.Equal(120, facts["Tempo"].Number);
-        Assert.Equal(1, facts["PatternCount"].Integer);
-        Assert.True(facts["Truncated"].Boolean);
+        Assert.Equal(120, (double)facts["Tempo"]);
+        Assert.Equal(1, (long)facts["PatternCount"]);
+        Assert.True((bool)facts["Truncated"]);
     }
 
     [Theory]
@@ -83,9 +83,9 @@ public sealed class SequencerIntegrationTests
             bytes = wrapped;
         }
         var facts = await Extract(new SequencerMidiMetadataPlugin(), extension, bytes);
-        Assert.Equal(1, facts["TrackCount"].Integer);
-        Assert.Equal(1, facts["NoteCount"].Integer);
-        Assert.Equal(0.5, facts["Duration"].Number);
+        Assert.Equal(1, (long)facts["TrackCount"]);
+        Assert.Equal(1, (long)facts["NoteCount"]);
+        Assert.Equal(0.5, (double)facts["Duration"]);
     }
 
     [Fact]
@@ -95,8 +95,8 @@ public sealed class SequencerIntegrationTests
         var header = Convert.FromHexString("4D546864000000060000000101E04D54726B00000000");
         BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(18), events.Length + 4);
         var facts = await Extract(new SequencerMidiMetadataPlugin(), ".mid", [.. header, .. events, 0, 255, 47, 0]);
-        Assert.True(facts["Truncated"].Boolean);
-        Assert.Equal(1, facts["TrackCount"].Integer);
+        Assert.True((bool)facts["Truncated"]);
+        Assert.Equal(1, (long)facts["TrackCount"]);
         Assert.DoesNotContain("NoteCount", facts.Keys);
         Assert.DoesNotContain("Duration", facts.Keys);
     }
@@ -109,8 +109,8 @@ public sealed class SequencerIntegrationTests
         bytes[950] = 1;
         "M.K."u8.CopyTo(bytes.AsSpan(1080));
         var facts = await Extract(new SequencerModuleMetadataPlugin(), ".mod", bytes);
-        Assert.Equal("Fixture MOD", facts["Title"].Text);
-        Assert.Equal(4, facts["ChannelCount"].Integer);
+        Assert.Equal("Fixture MOD", (string)facts["Title"]);
+        Assert.Equal(4, (long)facts["ChannelCount"]);
         await AssertPreview(new SequencerModulePreviewPlugin(), ".mod", bytes);
         Assert.Empty(await Extract(new SequencerModuleMetadataPlugin(), ".mod", bytes[..^1]));
         Assert.Empty(await Extract(new SequencerModuleMetadataPlugin(), ".mod", "<html/>"u8.ToArray()));
@@ -123,8 +123,8 @@ public sealed class SequencerIntegrationTests
     {
         var bytes = Pack(true, "<RenoiseSong><GlobalSongData><SongName>Demo</SongName><BeatsPerMin>123</BeatsPerMin></GlobalSongData><Tracks><SequencerTrack><Name>Drums</Name></SequencerTrack></Tracks></RenoiseSong>"u8.ToArray());
         var facts = await Extract(new SequencerModuleMetadataPlugin(), ".xrns", bytes);
-        Assert.Equal("Demo", facts["Title"].Text);
-        Assert.Equal(1, facts["TrackCount"].Integer);
+        Assert.Equal("Demo", (string)facts["Title"]);
+        Assert.Equal(1, (long)facts["TrackCount"]);
         await AssertPreview(new SequencerModulePreviewPlugin(), ".xrns", bytes);
     }
 
@@ -140,7 +140,7 @@ public sealed class SequencerIntegrationTests
             zlib.Write(payload);
 
         var facts = await Extract(new SequencerProjectMetadataPlugin(), ".mmpz", output.ToArray());
-        Assert.Equal(98, facts["Tempo"].Number);
+        Assert.Equal(98, (double)facts["Tempo"]);
     }
 
     [Theory]
@@ -181,7 +181,7 @@ public sealed class SequencerIntegrationTests
                 break;
         }
         var facts = await Extract(new SequencerModuleMetadataPlugin(), extension, bytes);
-        Assert.Equal(format, facts["Format"].Text);
+        Assert.Equal(format, (string)facts["Format"]);
         Assert.Empty(await Extract(new SequencerModuleMetadataPlugin(), extension, bytes[..^1]));
     }
 
@@ -192,8 +192,8 @@ public sealed class SequencerIntegrationTests
         Assert.Empty(await Extract(new SequencerProjectMetadataPlugin(), ".mmpz", Pack(false, payload)));
         Assert.Empty(await Extract(new SequencerModuleMetadataPlugin(), ".xrns", Pack(true, payload)));
         Assert.Empty(await Extract(new SequencerProjectMetadataPlugin(), ".mmp", "<!DOCTYPE lmms [<!ENTITY x 'value'>]><lmms>&x;</lmms>"u8.ToArray()));
-        Assert.Equal(98, (await Extract(new SequencerProjectMetadataPlugin(), ".mmpz",
-            Pack(false, "<lmms><head bpm='98'/></lmms>"u8.ToArray())))["Tempo"].Number);
+        Assert.Equal(98, (double)(await Extract(new SequencerProjectMetadataPlugin(), ".mmpz",
+            Pack(false, "<lmms><head bpm='98'/></lmms>"u8.ToArray())))["Tempo"]);
     }
 
     private static byte[] Pack(bool zip, byte[] payload)
@@ -213,24 +213,19 @@ public sealed class SequencerIntegrationTests
         return output.ToArray();
     }
 
-    private static async Task<Dictionary<string, MediaMetadataValue>> Extract(IMetadataGatherer plugin, string extension, byte[] bytes)
+    private static async Task<Dictionary<string, object>> Extract(IMetadataGatherer plugin, string extension, byte[] bytes)
     {
         Assert.Equal(10, plugin.FileDescriptor!.Priority);
         Assert.Equal("skycd.sequencer.metadata", plugin.FileDescriptor!.Schema.Id);
-        var item = new MediaItem(extension, null, bytes.Length);
-        var result = await plugin.GatherAsync(MetadataTarget.Text(extension), item.Properties,
-            new MetadataGatheringInput { File = item, FileSource = new Source(bytes) }, TestContextToken);
-        return Assert.IsType<MediaExtractionResult>(result.Extraction).Values.ToDictionary(value => value.Key);
+        return await Gather(plugin, extension, bytes);
     }
 
-    private static async Task AssertPreview(IMediaPreviewCapability plugin, string extension, byte[] bytes)
+    private static async Task AssertPreview(IMetadataGatherer plugin, string extension, byte[] bytes)
     {
-        Assert.Equal(10, plugin.Descriptor.Priority);
-        Assert.False(plugin.Descriptor.IndexTimePreview);
-        Assert.Equal("skycd.sequencer.preview", plugin.Descriptor.Schema.Id);
-        var item = new MediaItem(extension, null, bytes.Length);
-        var first = Assert.Single((await plugin.GeneratePreviewAsync(item, new Source(bytes), null, TestContextToken)).Artifacts);
-        var second = Assert.Single((await plugin.GeneratePreviewAsync(item, new Source(bytes), null, TestContextToken)).Artifacts);
+        Assert.Equal(10, plugin.FileDescriptor!.Priority);
+        Assert.Equal("skycd.sequencer.preview", plugin.FileDescriptor.Schema.Id);
+        var first = Assert.IsType<MediaPreviewArtifact>((await Gather(plugin, extension, bytes))[MetadataPropertyNames.Preview]);
+        var second = Assert.IsType<MediaPreviewArtifact>((await Gather(plugin, extension, bytes))[MetadataPropertyNames.Preview]);
         Assert.Equal("image/png", first.ContentType);
         Assert.Equal(first.Data.ToArray(), second.Data.ToArray());
         Assert.InRange(first.Data.Length, 1, 4 * 1024 * 1024);
@@ -239,16 +234,14 @@ public sealed class SequencerIntegrationTests
         Assert.Equal(384, image.Height);
     }
 
-    private static CancellationToken TestContextToken => CancellationToken.None;
-
-    private sealed class Source(byte[] bytes) : IMediaSource
+    private static async Task<Dictionary<string, object>> Gather(IMetadataGatherer plugin, string extension, byte[] bytes)
     {
-        public long Length => bytes.Length;
-
-        public ValueTask<ReadOnlyMemory<byte>> ReadAsync(long offset, int count, CancellationToken cancellationToken)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            return ValueTask.FromResult<ReadOnlyMemory<byte>>(bytes.AsMemory((int)offset, count));
-        }
+        var properties = new Dictionary<string, object>();
+        var name = "fixture" + extension;
+        using var input = new MetadataGatheringInput(name, new MemoryStream(bytes, writable: false));
+        var target = MetadataTarget.Text(name);
+        Assert.True(plugin.IsSupported(target, input, properties));
+        await plugin.GatherAsync(target, properties, input, CancellationToken.None);
+        return properties;
     }
 }

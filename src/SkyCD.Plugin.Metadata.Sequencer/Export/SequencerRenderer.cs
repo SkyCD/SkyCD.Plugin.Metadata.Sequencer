@@ -15,12 +15,14 @@ internal static class SequencerRenderer
         canvas.Clear(SKColor.Parse("#F5F7FB"));
         using var font = new SKFont(SKTypeface.Default, 14);
         using var paint = new SKPaint { IsAntialias = true };
-        var values = facts.Values.ToDictionary(value => value.Key, StringComparer.Ordinal);
-        string? Value(string key) => values.TryGetValue(key, out var value)
-            ? value.Text ?? value.Integer?.ToString(CultureInfo.InvariantCulture)
-              ?? value.Number?.ToString("0.##", CultureInfo.InvariantCulture)
-              ?? value.Boolean?.ToString()
-            : null;
+        string? Value(string key) => facts.Values.GetValueOrDefault(key) switch
+        {
+            string text => text,
+            long integer => integer.ToString(CultureInfo.InvariantCulture),
+            double number => number.ToString("0.##", CultureInfo.InvariantCulture),
+            bool boolean => boolean.ToString(),
+            _ => null
+        };
         var application = Value("Application") ?? Value("Tracker") ?? Value("Format");
         var title = Value("Title") ?? application ?? "Sequencer";
         DrawText(title, 20, 31, 22);
