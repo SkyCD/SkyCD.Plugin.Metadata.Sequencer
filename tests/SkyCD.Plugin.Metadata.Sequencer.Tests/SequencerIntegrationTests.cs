@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Text;
@@ -224,8 +225,8 @@ public sealed class SequencerIntegrationTests
     {
         Assert.Equal(10, plugin.FileDescriptor!.Priority);
         Assert.Equal("skycd.sequencer.preview", plugin.FileDescriptor.Schema.Id);
-        var first = Assert.IsType<MediaPreviewArtifact>((await Gather(plugin, extension, bytes))[MetadataPropertyNames.Preview]);
-        var second = Assert.IsType<MediaPreviewArtifact>((await Gather(plugin, extension, bytes))[MetadataPropertyNames.Preview]);
+        var first = Assert.IsType<MediaPreviewArtifact>((await Gather(plugin, extension, bytes))[KnownPropertyKeys.Thumbnail]);
+        var second = Assert.IsType<MediaPreviewArtifact>((await Gather(plugin, extension, bytes))[KnownPropertyKeys.Thumbnail]);
         Assert.Equal("image/png", first.ContentType);
         Assert.Equal(first.Data.ToArray(), second.Data.ToArray());
         Assert.InRange(first.Data.Length, 1, 4 * 1024 * 1024);

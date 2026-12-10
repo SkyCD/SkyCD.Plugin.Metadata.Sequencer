@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using SkyCD.SDK.Capabilities.Media;
 
 namespace SkyCD.Plugin.Metadata.Sequencer.Models;
@@ -50,6 +51,6 @@ internal static class SequencerSchema
         new("Truncated")
     ]);
 
-    internal static readonly MediaMetadataSchema Preview = new("skycd.sequencer.preview", 1,
-        [new(MetadataPropertyNames.Preview)]);
+    internal static readonly MediaMetadataSchema Preview = new("skycd.sequencer.preview", 2,
+        [new(KnownPropertyKeys.Thumbnail)]);
 }

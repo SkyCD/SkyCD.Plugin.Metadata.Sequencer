@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System.Xml;
 using Melanchall.DryWetMidi.Common;
 using SkyCD.Plugin.Metadata.Sequencer.Exceptions;
@@ -20,7 +21,7 @@ internal static class SequencerSource
         {
             var png = SequencerRenderer.Render(facts, token);
             if (png is { Length: > 0 and <= 4 * 1024 * 1024 })
-                properties[MetadataPropertyNames.Preview] = new MediaPreviewArtifact("image/png", png);
+                properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact("image/png", png);
             else
                 facts = null;
         }
