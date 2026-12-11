@@ -13,7 +13,7 @@ internal static class SequencerSchema
     internal static readonly string[] MidiExtensions = [".mid", ".midi", ".kar", ".rmi"];
     internal static readonly string[] ModuleExtensions = [".mod", ".nst", ".wow", ".xm", ".s3m", ".it", ".mptm", ".mo3", ".xrns"];
 
-    internal static readonly MediaMetadataSchema Metadata = new("skycd.sequencer.metadata", 1,
+    internal static readonly MediaDescriptor Metadata = new("skycd.sequencer.metadata", 1,
     [
         "Kind",
         "Format",
@@ -58,6 +58,6 @@ internal static class SequencerSchema
         ["Duration"] = "s"
     });
 
-    internal static readonly MediaMetadataSchema Preview = new("skycd.sequencer.preview", 2,
+    internal static readonly MediaDescriptor Preview = new("skycd.sequencer.preview", 2,
         [KnownPropertyKeys.Thumbnail]);
 }
