@@ -6,13 +6,9 @@ namespace SkyCD.Plugin.Metadata.Sequencer;
 
 public sealed class SequencerProjectMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => OutputSchemaId;
+    public string SourceId => "skycd.sequencer.metadata";
     public string DisplayName => "Sequencer Project Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public string OutputSchemaId => "skycd.sequencer.metadata";
-    public int OutputSchemaVersion => 1;
-    public IReadOnlyList<string> OutputPropertyKeys => SequencerSchema.MetadataPropertyKeys;
-    public IReadOnlyDictionary<string, string>? OutputUnits => SequencerSchema.MetadataUnits;
     public IReadOnlyList<string> SupportedExtensions => SequencerSchema.ProjectExtensions;
     public IReadOnlyList<string> SupportedContentTypes => [];
     public int GatheringPriority => 10;

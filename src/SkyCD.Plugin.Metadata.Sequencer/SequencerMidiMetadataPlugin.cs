@@ -6,13 +6,9 @@ namespace SkyCD.Plugin.Metadata.Sequencer;
 
 public sealed class SequencerMidiMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => OutputSchemaId;
+    public string SourceId => "skycd.sequencer.metadata";
     public string DisplayName => "Sequencer Midi Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public string OutputSchemaId => "skycd.sequencer.metadata";
-    public int OutputSchemaVersion => 1;
-    public IReadOnlyList<string> OutputPropertyKeys => SequencerSchema.MetadataPropertyKeys;
-    public IReadOnlyDictionary<string, string>? OutputUnits => SequencerSchema.MetadataUnits;
     public IReadOnlyList<string> SupportedExtensions => SequencerSchema.MidiExtensions;
     public IReadOnlyList<string> SupportedContentTypes => ["audio/midi", "audio/x-midi"];
     public int GatheringPriority => 10;
