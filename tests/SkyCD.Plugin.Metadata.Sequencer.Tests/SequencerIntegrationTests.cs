@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Text;
@@ -45,7 +45,7 @@ public sealed class SequencerIntegrationTests
         Assert.Equal(1, (long)facts["TrackCount"]);
         Assert.Equal(1, (long)facts["ClipCount"]);
         Assert.Equal(1, (long)facts["MarkerCount"]);
-        Assert.Equal(48000, (long)facts["SampleRate"]);
+        Assert.Equal(48000, (long)facts[KnownPropertyKeys.SampleRate]);
         await AssertPreview(new SequencerProjectPreviewPlugin(), ".rpp", bytes);
     }
 
@@ -86,7 +86,7 @@ public sealed class SequencerIntegrationTests
         var facts = await Extract(new SequencerMidiMetadataPlugin(), extension, bytes);
         Assert.Equal(1, (long)facts["TrackCount"]);
         Assert.Equal(1, (long)facts["NoteCount"]);
-        Assert.Equal(0.5, (double)facts["Duration"]);
+        Assert.Equal(0.5, (double)facts[KnownPropertyKeys.Duration]);
     }
 
     [Fact]
@@ -99,7 +99,7 @@ public sealed class SequencerIntegrationTests
         Assert.True((bool)facts["Truncated"]);
         Assert.Equal(1, (long)facts["TrackCount"]);
         Assert.DoesNotContain("NoteCount", facts.Keys);
-        Assert.DoesNotContain("Duration", facts.Keys);
+        Assert.DoesNotContain(KnownPropertyKeys.Duration, facts.Keys);
     }
 
     [Fact]
@@ -216,21 +216,21 @@ public sealed class SequencerIntegrationTests
 
     private static async Task<Dictionary<string, object>> Extract(IMetadataGatherer plugin, string extension, byte[] bytes)
     {
-        Assert.Equal(10, plugin.FileDescriptor!.Priority);
-        Assert.Equal("skycd.sequencer.metadata", plugin.FileDescriptor!.Schema.Id);
+        Assert.Equal(10, plugin.GatheringPriority);
+
         return await Gather(plugin, extension, bytes);
     }
 
     private static async Task AssertPreview(IMetadataGatherer plugin, string extension, byte[] bytes)
     {
-        Assert.Equal(10, plugin.FileDescriptor!.Priority);
-        Assert.Equal("skycd.sequencer.preview", plugin.FileDescriptor.Schema.Id);
-        var first = Assert.IsType<MediaPreviewArtifact>((await Gather(plugin, extension, bytes))[KnownPropertyKeys.Thumbnail]);
-        var second = Assert.IsType<MediaPreviewArtifact>((await Gather(plugin, extension, bytes))[KnownPropertyKeys.Thumbnail]);
-        Assert.Equal("image/png", first.ContentType);
-        Assert.Equal(first.Data.ToArray(), second.Data.ToArray());
-        Assert.InRange(first.Data.Length, 1, 4 * 1024 * 1024);
-        using var image = SKBitmap.Decode(first.Data.ToArray());
+        Assert.Equal(10, plugin.GatheringPriority);
+
+        var first = Assert.IsType<byte[]>((await Gather(plugin, extension, bytes))[KnownPropertyKeys.Thumbnail]);
+        var second = Assert.IsType<byte[]>((await Gather(plugin, extension, bytes))[KnownPropertyKeys.Thumbnail]);
+
+        Assert.Equal(first, second);
+        Assert.InRange(first.Length, 1, 4 * 1024 * 1024);
+        using var image = SKBitmap.Decode(first);
         Assert.Equal(512, image.Width);
         Assert.Equal(384, image.Height);
     }
@@ -241,7 +241,7 @@ public sealed class SequencerIntegrationTests
         var name = "fixture" + extension;
         using var input = new MetadataGatheringInput(name, new MemoryStream(bytes, writable: false));
         var target = MetadataTarget.Text(name);
-        Assert.True(plugin.IsSupported(target, input, properties));
+        Assert.True(plugin.IsSupported(input));
         await plugin.GatherAsync(target, properties, input, CancellationToken.None);
         return properties;
     }

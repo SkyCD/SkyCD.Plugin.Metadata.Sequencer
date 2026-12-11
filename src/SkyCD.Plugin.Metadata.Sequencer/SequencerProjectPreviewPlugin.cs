@@ -6,16 +6,15 @@ namespace SkyCD.Plugin.Metadata.Sequencer;
 
 public sealed class SequencerProjectPreviewPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => "skycd.sequencer.preview";
     public string DisplayName => "Sequencer Project Preview";
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
+    private static IReadOnlyList<string> Extensions => SequencerSchema.ProjectExtensions;
+    private static IReadOnlyList<string> ContentTypes => [];
+    public int GatheringPriority => 10;
+    public bool IsOptIn => false;
 
-    public MediaDescriptor Descriptor => new(SequencerSchema.ProjectExtensions, [],
-        SequencerSchema.Preview, Priority: 10);
-
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) => input.FileName is not null;
+    public bool IsSupported(MetadataGatheringInput input) =>
+        input.MatchesFile(Extensions, ContentTypes);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -23,7 +22,7 @@ public sealed class SequencerProjectPreviewPlugin : IMetadataGatherer
 
     public Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken) =>
-        IsSupported(target, input, properties)
+        IsSupported(input)
             ? SequencerSource.GatherAsync(SourceId, MediaFamily.Project, input, properties, preview: true, cancellationToken)
             : Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 }
