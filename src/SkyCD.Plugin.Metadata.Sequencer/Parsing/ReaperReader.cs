@@ -1,7 +1,7 @@
 using System.Text;
 using SkyCD.Plugin.Metadata.Sequencer.Exceptions;
 using SkyCD.Plugin.Metadata.Sequencer.Models;
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 
 namespace SkyCD.Plugin.Metadata.Sequencer.Parsing;
 

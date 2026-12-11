@@ -3,7 +3,7 @@ using System.Globalization;
 using Melanchall.DryWetMidi.Core;
 using Melanchall.DryWetMidi.Interaction;
 using SkyCD.Plugin.Metadata.Sequencer.Models;
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 
 namespace SkyCD.Plugin.Metadata.Sequencer.Parsing;
 

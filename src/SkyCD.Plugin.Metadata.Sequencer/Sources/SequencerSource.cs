@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System.Xml;
 using Melanchall.DryWetMidi.Common;
 using SkyCD.Plugin.Metadata.Sequencer.Exceptions;
