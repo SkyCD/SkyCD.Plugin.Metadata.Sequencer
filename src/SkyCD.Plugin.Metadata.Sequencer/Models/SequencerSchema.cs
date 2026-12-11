@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System;
 using SkyCD.SDK.Capabilities.Properties;
 using SkyCD.SDK.Capabilities.Media;
 
@@ -13,44 +15,49 @@ internal static class SequencerSchema
 
     internal static readonly MediaMetadataSchema Metadata = new("skycd.sequencer.metadata", 1,
     [
-        new("Kind"),
-        new("Format"),
-        new("Application"),
-        new("ApplicationVersion"),
-        new("Title"),
-        new("Artist"),
-        new("Copyright"),
-        new("Genre"),
-        new("TimeSignature"),
-        new("KeySignature"),
-        new("Tracker"),
-        new("InstrumentNames"),
-        new("TrackCount"),
-        new("DeclaredTrackCount"),
-        new("SceneCount"),
-        new("ClipCount"),
-        new("PatternCount"),
-        new("OrderCount"),
-        new("InstrumentCount"),
-        new("SampleCount"),
-        new("ChannelCount"),
-        new("NoteCount"),
-        new("Division"),
-        new("MediaFileCount"),
-        new("MarkerCount"),
-        new("MidiFormat"),
-        new("AudioTrackCount"),
-        new("MidiTrackCount"),
-        new("ReturnTrackCount"),
-        new("Speed"),
-        new("InstrumentTrackCount"),
-        new("SampleRate", "Hz"),
-        new("Tempo", "BPM"),
-        new("Duration", "s"),
-        new("LyricsPresent"),
-        new("Truncated")
-    ]);
+        "Kind",
+        "Format",
+        "Application",
+        "ApplicationVersion",
+        "Title",
+        "Artist",
+        "Copyright",
+        "Genre",
+        "TimeSignature",
+        "KeySignature",
+        "Tracker",
+        "InstrumentNames",
+        "TrackCount",
+        "DeclaredTrackCount",
+        "SceneCount",
+        "ClipCount",
+        "PatternCount",
+        "OrderCount",
+        "InstrumentCount",
+        "SampleCount",
+        "ChannelCount",
+        "NoteCount",
+        "Division",
+        "MediaFileCount",
+        "MarkerCount",
+        "MidiFormat",
+        "AudioTrackCount",
+        "MidiTrackCount",
+        "ReturnTrackCount",
+        "Speed",
+        "InstrumentTrackCount",
+        "SampleRate",
+        "Tempo",
+        "Duration",
+        "LyricsPresent",
+        "Truncated"
+    ], new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["SampleRate"] = "Hz",
+        ["Tempo"] = "BPM",
+        ["Duration"] = "s"
+    });
 
     internal static readonly MediaMetadataSchema Preview = new("skycd.sequencer.preview", 2,
-        [new(KnownPropertyKeys.Thumbnail)]);
+        [KnownPropertyKeys.Thumbnail]);
 }
