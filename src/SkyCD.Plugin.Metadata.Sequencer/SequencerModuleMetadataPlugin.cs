@@ -8,14 +8,13 @@ public sealed class SequencerModuleMetadataPlugin : IMetadataGatherer
 {
     public string SourceId => "skycd.sequencer.metadata";
     public string DisplayName => "Sequencer Module Metadata";
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public IReadOnlyList<string> SupportedExtensions => SequencerSchema.ModuleExtensions;
-    public IReadOnlyList<string> SupportedContentTypes => [];
+    private static IReadOnlyList<string> Extensions => SequencerSchema.ModuleExtensions;
+    private static IReadOnlyList<string> ContentTypes => [];
     public int GatheringPriority => 10;
     public bool IsOptIn => false;
 
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) => input.FileName is not null;
+    public bool IsSupported(MetadataGatheringInput input) =>
+        input.MatchesFile(Extensions, ContentTypes);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -23,7 +22,7 @@ public sealed class SequencerModuleMetadataPlugin : IMetadataGatherer
 
     public Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken) =>
-        IsSupported(target, input, properties)
+        IsSupported(input)
             ? SequencerSource.GatherAsync(SourceId, MediaFamily.Module, input, properties, preview: false, cancellationToken)
             : Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 }

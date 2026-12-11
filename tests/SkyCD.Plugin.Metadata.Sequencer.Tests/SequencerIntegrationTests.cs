@@ -241,7 +241,7 @@ public sealed class SequencerIntegrationTests
         var name = "fixture" + extension;
         using var input = new MetadataGatheringInput(name, new MemoryStream(bytes, writable: false));
         var target = MetadataTarget.Text(name);
-        Assert.True(plugin.IsSupported(target, input, properties));
+        Assert.True(plugin.IsSupported(input));
         await plugin.GatherAsync(target, properties, input, CancellationToken.None);
         return properties;
     }
