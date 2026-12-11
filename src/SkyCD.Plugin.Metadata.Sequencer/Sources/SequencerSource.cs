@@ -21,7 +21,7 @@ internal static class SequencerSource
         {
             var png = SequencerRenderer.Render(facts, token);
             if (png is { Length: > 0 and <= 4 * 1024 * 1024 })
-                properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact("image/png", png);
+                properties[KnownPropertyKeys.Thumbnail] = png;
             else
                 facts = null;
         }

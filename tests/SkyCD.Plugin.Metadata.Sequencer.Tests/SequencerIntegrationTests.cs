@@ -225,12 +225,12 @@ public sealed class SequencerIntegrationTests
     {
         Assert.Equal(10, plugin.GatheringPriority);
 
-        var first = Assert.IsType<MediaPreviewArtifact>((await Gather(plugin, extension, bytes))[KnownPropertyKeys.Thumbnail]);
-        var second = Assert.IsType<MediaPreviewArtifact>((await Gather(plugin, extension, bytes))[KnownPropertyKeys.Thumbnail]);
-        Assert.Equal("image/png", first.ContentType);
-        Assert.Equal(first.Data.ToArray(), second.Data.ToArray());
-        Assert.InRange(first.Data.Length, 1, 4 * 1024 * 1024);
-        using var image = SKBitmap.Decode(first.Data.ToArray());
+        var first = Assert.IsType<byte[]>((await Gather(plugin, extension, bytes))[KnownPropertyKeys.Thumbnail]);
+        var second = Assert.IsType<byte[]>((await Gather(plugin, extension, bytes))[KnownPropertyKeys.Thumbnail]);
+
+        Assert.Equal(first, second);
+        Assert.InRange(first.Length, 1, 4 * 1024 * 1024);
+        using var image = SKBitmap.Decode(first);
         Assert.Equal(512, image.Width);
         Assert.Equal(384, image.Height);
     }
