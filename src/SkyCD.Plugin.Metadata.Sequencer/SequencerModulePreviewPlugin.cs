@@ -13,10 +13,10 @@ public sealed class SequencerModulePreviewPlugin : IMetadataGatherer
     public int OutputSchemaVersion => 2;
     public IReadOnlyList<string> OutputPropertyKeys => SequencerSchema.PreviewPropertyKeys;
     public IReadOnlyDictionary<string, string>? OutputUnits => null;
-    public IReadOnlyList<string> FileExtensions => SequencerSchema.ModuleExtensions;
-    public IReadOnlyList<string> FileContentTypes => [];
-    public int FilePriority => 10;
-    public bool IsFileOptIn => false;
+    public IReadOnlyList<string> SupportedExtensions => SequencerSchema.ModuleExtensions;
+    public IReadOnlyList<string> SupportedContentTypes => [];
+    public int GatheringPriority => 10;
+    public bool IsOptIn => false;
 
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
         IDictionary<string, object> properties) => input.FileName is not null;

@@ -13,10 +13,10 @@ public sealed class SequencerMidiMetadataPlugin : IMetadataGatherer
     public int OutputSchemaVersion => 1;
     public IReadOnlyList<string> OutputPropertyKeys => SequencerSchema.MetadataPropertyKeys;
     public IReadOnlyDictionary<string, string>? OutputUnits => SequencerSchema.MetadataUnits;
-    public IReadOnlyList<string> FileExtensions => SequencerSchema.MidiExtensions;
-    public IReadOnlyList<string> FileContentTypes => ["audio/midi", "audio/x-midi"];
-    public int FilePriority => 10;
-    public bool IsFileOptIn => false;
+    public IReadOnlyList<string> SupportedExtensions => SequencerSchema.MidiExtensions;
+    public IReadOnlyList<string> SupportedContentTypes => ["audio/midi", "audio/x-midi"];
+    public int GatheringPriority => 10;
+    public bool IsOptIn => false;
 
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
         IDictionary<string, object> properties) => input.FileName is not null;
