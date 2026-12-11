@@ -45,7 +45,7 @@ public sealed class SequencerIntegrationTests
         Assert.Equal(1, (long)facts["TrackCount"]);
         Assert.Equal(1, (long)facts["ClipCount"]);
         Assert.Equal(1, (long)facts["MarkerCount"]);
-        Assert.Equal(48000, (long)facts["SampleRate"]);
+        Assert.Equal(48000, (long)facts[KnownPropertyKeys.SampleRate]);
         await AssertPreview(new SequencerProjectPreviewPlugin(), ".rpp", bytes);
     }
 
@@ -86,7 +86,7 @@ public sealed class SequencerIntegrationTests
         var facts = await Extract(new SequencerMidiMetadataPlugin(), extension, bytes);
         Assert.Equal(1, (long)facts["TrackCount"]);
         Assert.Equal(1, (long)facts["NoteCount"]);
-        Assert.Equal(0.5, (double)facts["Duration"]);
+        Assert.Equal(0.5, (double)facts[KnownPropertyKeys.Duration]);
     }
 
     [Fact]
@@ -99,7 +99,7 @@ public sealed class SequencerIntegrationTests
         Assert.True((bool)facts["Truncated"]);
         Assert.Equal(1, (long)facts["TrackCount"]);
         Assert.DoesNotContain("NoteCount", facts.Keys);
-        Assert.DoesNotContain("Duration", facts.Keys);
+        Assert.DoesNotContain(KnownPropertyKeys.Duration, facts.Keys);
     }
 
     [Fact]

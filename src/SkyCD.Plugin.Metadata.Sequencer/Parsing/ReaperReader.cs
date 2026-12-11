@@ -1,6 +1,7 @@
 using System.Text;
 using SkyCD.Plugin.Metadata.Sequencer.Exceptions;
 using SkyCD.Plugin.Metadata.Sequencer.Models;
+using SkyCD.SDK.Capabilities.Properties;
 
 namespace SkyCD.Plugin.Metadata.Sequencer.Parsing;
 
@@ -51,7 +52,7 @@ internal static class ReaperReader
                     ProjectXml.SetTempo(facts, value);
                     break;
                 case "SAMPLERATE" when chunks.Count == 1 && int.TryParse(value, out var rate) && rate > 0:
-                    facts.Integer("SampleRate", rate);
+                    facts.Integer(KnownPropertyKeys.SampleRate, rate);
                     break;
                 case "MARKER" when chunks.Count == 1:
                     markers++;

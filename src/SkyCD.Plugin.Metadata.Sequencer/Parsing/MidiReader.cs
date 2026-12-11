@@ -3,6 +3,7 @@ using System.Globalization;
 using Melanchall.DryWetMidi.Core;
 using Melanchall.DryWetMidi.Interaction;
 using SkyCD.Plugin.Metadata.Sequencer.Models;
+using SkyCD.SDK.Capabilities.Properties;
 
 namespace SkyCD.Plugin.Metadata.Sequencer.Parsing;
 
@@ -131,7 +132,7 @@ internal static class MidiReader
         }
 
         facts.Integer("NoteCount", count);
-        facts.Number("Duration", duration);
+        facts.Number(KnownPropertyKeys.Duration, duration);
         return facts;
     }
 
