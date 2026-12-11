@@ -6,12 +6,17 @@ namespace SkyCD.Plugin.Metadata.Sequencer;
 
 public sealed class SequencerMidiMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.SchemaId;
+    public string SourceId => OutputSchemaId;
     public string DisplayName => "Sequencer Midi Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
-    public MediaDescriptor Descriptor => SequencerSchema.Metadata with { Extensions = SequencerSchema.MidiExtensions, ContentTypes = ["audio/midi", "audio/x-midi"], Priority = 10 };
+    public string OutputSchemaId => "skycd.sequencer.metadata";
+    public int OutputSchemaVersion => 1;
+    public IReadOnlyList<string> OutputPropertyKeys => SequencerSchema.MetadataPropertyKeys;
+    public IReadOnlyDictionary<string, string>? OutputUnits => SequencerSchema.MetadataUnits;
+    public IReadOnlyList<string> FileExtensions => SequencerSchema.MidiExtensions;
+    public IReadOnlyList<string> FileContentTypes => ["audio/midi", "audio/x-midi"];
+    public int FilePriority => 10;
+    public bool IsFileOptIn => false;
 
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
         IDictionary<string, object> properties) => input.FileName is not null;

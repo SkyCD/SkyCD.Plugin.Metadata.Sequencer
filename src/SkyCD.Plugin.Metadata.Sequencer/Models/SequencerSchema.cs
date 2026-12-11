@@ -13,8 +13,13 @@ internal static class SequencerSchema
     internal static readonly string[] MidiExtensions = [".mid", ".midi", ".kar", ".rmi"];
     internal static readonly string[] ModuleExtensions = [".mod", ".nst", ".wow", ".xm", ".s3m", ".it", ".mptm", ".mo3", ".xrns"];
 
-    internal static readonly MediaDescriptor Metadata = new("skycd.sequencer.metadata", 1,
-    [
+    public static readonly IReadOnlyDictionary<string, string> MetadataUnits = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["SampleRate"] = "Hz",
+        ["Tempo"] = "BPM",
+        ["Duration"] = "s"
+    };
+    public static readonly IReadOnlyList<string> MetadataPropertyKeys = [
         "Kind",
         "Format",
         "Application",
@@ -51,13 +56,7 @@ internal static class SequencerSchema
         "Duration",
         "LyricsPresent",
         "Truncated"
-    ], new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        ["SampleRate"] = "Hz",
-        ["Tempo"] = "BPM",
-        ["Duration"] = "s"
-    });
+    ];
 
-    internal static readonly MediaDescriptor Preview = new("skycd.sequencer.preview", 2,
-        [KnownPropertyKeys.Thumbnail]);
+    public static readonly IReadOnlyList<string> PreviewPropertyKeys = [KnownPropertyKeys.Thumbnail];
 }

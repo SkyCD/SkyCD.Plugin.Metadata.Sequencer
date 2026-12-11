@@ -216,15 +216,15 @@ public sealed class SequencerIntegrationTests
 
     private static async Task<Dictionary<string, object>> Extract(IMetadataGatherer plugin, string extension, byte[] bytes)
     {
-        Assert.Equal(10, plugin.FileDescriptor!.Priority);
-        Assert.Equal("skycd.sequencer.metadata", plugin.FileDescriptor!.SchemaId);
+        Assert.Equal(10, plugin.FilePriority);
+        Assert.Equal("skycd.sequencer.metadata", plugin.OutputSchemaId);
         return await Gather(plugin, extension, bytes);
     }
 
     private static async Task AssertPreview(IMetadataGatherer plugin, string extension, byte[] bytes)
     {
-        Assert.Equal(10, plugin.FileDescriptor!.Priority);
-        Assert.Equal("skycd.sequencer.preview", plugin.FileDescriptor.SchemaId);
+        Assert.Equal(10, plugin.FilePriority);
+        Assert.Equal("skycd.sequencer.preview", plugin.OutputSchemaId);
         var first = Assert.IsType<MediaPreviewArtifact>((await Gather(plugin, extension, bytes))[KnownPropertyKeys.Thumbnail]);
         var second = Assert.IsType<MediaPreviewArtifact>((await Gather(plugin, extension, bytes))[KnownPropertyKeys.Thumbnail]);
         Assert.Equal("image/png", first.ContentType);
