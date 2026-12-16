@@ -127,7 +127,3 @@ generated thumbnail in the preview pane.
 - The test project builds all fixtures in code: minimal byte-level MIDI, MOD, XM,
   S3M, IT, MPTM, MO3, XRNS, RPP and compressed LMMS documents. No external fixture
   files are needed.
-
-## License
-
-[MIT](LICENSE). Bundled dependencies retain their own licenses.
