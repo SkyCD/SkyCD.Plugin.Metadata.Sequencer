@@ -1,31 +1,132 @@
-# Sequencer Metadata for SkyCD
+[![License](https://img.shields.io/github/license/SkyCD/SkyCD.Plugin.Metadata.Sequencer?style=flat-square)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/SkyCD/SkyCD.Plugin.Metadata.Sequencer?style=flat-square)](https://github.com/SkyCD/SkyCD.Plugin.Metadata.Sequencer/releases)
+[![Build status](https://img.shields.io/github/actions/workflow/status/SkyCD/SkyCD.Plugin.Metadata.Sequencer/nuget.yml?branch=main&style=flat-square)](https://github.com/SkyCD/SkyCD.Plugin.Metadata.Sequencer/actions/workflows/nuget.yml?branch=main)
+[![Downloads](https://img.shields.io/github/downloads/SkyCD/SkyCD.Plugin.Metadata.Sequencer/total?style=flat-square)](https://github.com/SkyCD/SkyCD.Plugin.Metadata.Sequencer/releases)
+[![SkyCD v3.0+](https://img.shields.io/badge/SkyCD-v3.0%2B-blue?style=flat-square)](https://github.com/SkyCD/SkyCD/releases)
 
-Browse music projects, MIDI files and tracker modules by their metadata and structure previews.
+# Sequencer Metadata
 
-## Install and use
+Adds song information and thumbnail previews to music files in your SkyCD catalog.
+Three families are covered: MIDI files (recordings of musical performances), tracker
+modules (songs composed in music trackers, programs where musicians arrange notes
+channel by channel), and project files of music production programs (saved sessions
+and songs). You see song titles, authors, tempos and track counts of your music
+files next to the rest of your catalog data. The plugin is read-only: it never
+modifies the files and does not play them.
 
-Open **Options → Plugins → Browse** in SkyCD 3. Search for **Sequencer Metadata**, install it, and restart SkyCD. Scan or rescan the media you want the plugin to inspect.
+## What this plugin supports
 
-## Supported formats
+Every file is recognized by its contents rather than by its extension alone, so
+mislabeled files are skipped instead of reported with wrong data. Collected values
+appear in the file's properties (Alt+Enter) after SkyCD scans the file. Each entry
+also carries a `Kind` (`Project`, `Midi` or `Module`) and a `Format` key naming the
+file family.
 
-- [Ableton Live Set (`.als`)](https://www.ableton.com/en/live-manual/12/managing-files-and-sets/)
-- [FL Studio Project (`.flp`)](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/fformats_open_flp.htm)
-- [REAPER Project (`.rpp`)](https://www.reaper.fm/userguide.php)
-- [Ardour Session (`.ardour`)](https://manual.ardour.org/working-with-sessions/)
-- [LMMS Project (`.mmp`, `.mmpz`)](https://docs.lmms.io/user-manual/)
-- [Rosegarden Project (`.rg`)](https://www.rosegardenmusic.com/wiki/doc:manual-en)
-- [Qtractor Session (`.qtr`)](https://qtractor.org/)
-- [Tracktion Waveform Edit (`.tracktionedit`)](https://assets.tracktion.com/pdf/2024/waveform-user-guide-2024.pdf)
-- [Hydrogen Song (`.h2song`)](https://hydrogen-music.org/documentation/manual_1.1/manual_en_chunked/ch20.html)
-- [Standard MIDI (`.mid`, `.midi`), KAR karaoke (`.kar`), and RIFF MIDI (`.rmi`)](https://www.loc.gov/preservation/digital/formats/fdd/fdd000119.shtml)
-- [Tracker modules (`.mod`, `.nst`, `.wow`, `.xm`, `.s3m`, `.it`, `.mptm`, `.mo3`)](https://wiki.openmpt.org/Manual%3A_Module_formats)
-- [Renoise Song (`.xrns`)](https://tutorials.renoise.com/wiki/Disk_Browser)
+### MIDI files
 
-## Run the tests
+Extensions `.mid`, `.midi`, `.kar` and RIFF MIDI `.rmi` are supported.
 
-With the .NET 10 SDK and read access to the SkyCD GitHub Packages NuGet source, run:
+Reported values: `MidiFormat`, `DeclaredTrackCount`, `Division`, `TrackCount`,
+`Tempo` (beats per minute), `TimeSignature` (such as `4/4`), `KeySignature` (such
+as `C major`), `Title`, `Copyright`, `InstrumentNames`, `NoteCount` and `duration`.
+Karaoke `.kar` files additionally report `LyricsPresent`.
 
-    dotnet test tests/SkyCD.Plugin.Metadata.Sequencer.Tests/SkyCD.Plugin.Metadata.Sequencer.Tests.csproj -c Release
+Files with more than 250,000 events are only partially scanned. Header facts
+(format, track count, title, tempo) are kept, a `Truncated` property is set, and
+`NoteCount` and `duration` are omitted.
+
+### Tracker modules
+
+Extensions `.mod`, `.nst`, `.wow`, `.xm`, `.s3m`, `.it`, `.mptm`, `.mo3` and
+[Renoise](https://www.renoise.com/) `.xrns` songs are supported.
+
+- MOD-family files (`.mod`, `.nst`, `.wow`) report `Title`, `Tracker` (the sample
+  signature such as `M.K.`), `ChannelCount`, `OrderCount`, `PatternCount`,
+  `SampleCount`, `Tempo`, `Speed`.
+- `.xm`, `.s3m`, `.it` and `.mptm` report the same core facts plus
+  `InstrumentCount` and `SampleCount`. The `Tracker` field names the program that
+  saved the file; `.mptm` files are [OpenMPT](https://openmpt.org/) multi-track
+  patterns.
+- `.xrns` songs report `Application`, `ApplicationVersion`, `Title`, `Artist`,
+  `Genre`, `Tempo`, `TrackCount`, `InstrumentCount` and `PatternCount`.
+- `.mo3` files store the song compressed. Only the tracker name and format version
+  are reported; the song data is not decoded.
+
+### Music production project files
+
+All of these files report `Application`, and `ApplicationVersion` when the file
+records one. The table lists the remaining values.
+
+| Extension | Program | Reported values |
+| --- | --- | --- |
+| `.als` | [Ableton Live](https://www.ableton.com/en/live/) | `Tempo`, `TrackCount`, `AudioTrackCount`, `MidiTrackCount`, `ReturnTrackCount`, `SceneCount`, `ClipCount`, `MediaFileCount` |
+| `.flp` | [FL Studio](https://www.image-line.com/fl-studio/) | `Title`, `ChannelCount`, `Division`, `PatternCount`, `MediaFileCount`, `Tempo`, `Truncated` when the event data ends early |
+| `.rpp` | [REAPER](https://www.reaper.fm/) | `Tempo`, `TrackCount`, `ClipCount`, `MarkerCount`, `sample_rate`, `Truncated` when the project ends abruptly |
+| `.ardour` | [Ardour](https://ardour.org/) | `Tempo`, `TrackCount` |
+| `.mmp`, `.mmpz` | [LMMS](https://lmms.io/) | `Tempo`, `TrackCount`, `InstrumentTrackCount`; `.mmpz` is decompressed first |
+| `.rg` | [Rosegarden](https://www.rosegardenmusic.com/) | `Tempo`, `TrackCount` |
+| `.qtr` | [Qtractor](https://qtractor.org/) | `Tempo`, `TrackCount` |
+| `.tracktionedit` | [Tracktion](https://www.tracktion.com/) | `Tempo`, `TrackCount` |
+| `.h2song` | [Hydrogen](https://hydrogen-music.org/) | `Title`, `Artist`, `Tempo` |
+
+Track and instrument names collected from these files appear in the preview image,
+not as separate properties.
+
+### Previews
+
+The module and project sides render a 512 by 384 pixel PNG thumbnail that lists the
+title, the application, the collected values and up to 30 names. It is stored as the
+file thumbnail. MIDI files get metadata only, no preview.
+
+### Not supported
+
+- No playback, no export of notes or tracks, and no writing to the original files.
+- Files larger than 16 MB are skipped.
+- Decompressed XML project data is limited to 32 MiB (64 MiB for `.als`); files that
+  expand beyond that are skipped. Document type definitions are rejected.
+- Files whose signature does not match their contents are skipped, including broken
+  tracker modules whose pattern or instrument tables overflow the file.
+
+## Opening music files
+
+Install the plugin, then scan or rescan the folders that hold your music files.
+Open an entry's properties with Alt+Enter to see the collected values, and find the
+generated thumbnail in the preview pane.
+
+## Installation
+
+### From the SkyCD marketplace (recommended)
+
+1. Open SkyCD and go to **Options → Plugins**.
+2. Search for "Sequencer Metadata" in the marketplace and choose **Install**.
+3. SkyCD activates the plugin; restart is not required.
+
+### Manual installation
+
+1. Download the latest `SkyCD.Plugin.Metadata.Sequencer.<version>.nupkg` from the
+   [releases page](https://github.com/SkyCD/SkyCD.Plugin.Metadata.Sequencer/releases).
+2. Rename it to `.zip`, extract it, and copy the contents of `lib/net10.0` into a
+   new folder under your SkyCD plugin folder (set under **Options → Plugins → Plugin
+   folder**).
+3. In **Options → Plugins**, rescan the plugin folder if SkyCD does not pick the
+   plugin up.
+
+## Contributing
+
+- Report bugs and request features through
+  [GitHub Issues](https://github.com/SkyCD/SkyCD.Plugin.Metadata.Sequencer/issues).
+- To fix a bug or add a feature, fork the repository and open a pull request against
+  `main`.
+- Development setup: the current .NET SDK (pinned by `global.json`) and read access
+  to the SkyCD GitHub Packages feed configured in `NuGet.Config`. There is no
+  solution file; build and test each project directly:
+
+      dotnet build src/SkyCD.Plugin.Metadata.Sequencer/SkyCD.Plugin.Metadata.Sequencer.csproj -c Release
+      dotnet test tests/SkyCD.Plugin.Metadata.Sequencer.Tests/SkyCD.Plugin.Metadata.Sequencer.Tests.csproj -c Release
+
+- The test project builds all fixtures in code: minimal byte-level MIDI, MOD, XM,
+  S3M, IT, MPTM, MO3, XRNS, RPP and compressed LMMS documents. No external fixture
+  files are needed.
 
 ## License
 
