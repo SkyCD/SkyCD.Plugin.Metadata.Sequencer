@@ -8,6 +8,7 @@ internal static class SequencerRenderer
 {
     internal static byte[]? Render(SequencerFacts facts, CancellationToken token)
     {
+        token.ThrowIfCancellationRequested();
         using var surface = SKSurface.Create(new SKImageInfo(512, 384));
         if (surface is null)
             return null;
@@ -33,7 +34,13 @@ internal static class SequencerRenderer
                      or "ApplicationVersion" or "Tracker")))
         {
             token.ThrowIfCancellationRequested();
-            DrawText(value.Key, 20 + (y >= 240 ? 236 : 0), y >= 240 ? y - 160 : y, 13);
+            var label = value.Key switch
+            {
+                "DeclaredTrackCount" => "Declared tracks",
+                "InstrumentNames" => "Instruments",
+                _ => value.Key
+            };
+            DrawText(label, 20 + (y >= 240 ? 236 : 0), y >= 240 ? y - 160 : y, 13, 104);
             DrawText(Value(value.Key) ?? "", 134 + (y >= 240 ? 236 : 0), y >= 240 ? y - 160 : y, 13, 112);
             y += 20;
             if (y >= 400)
@@ -47,6 +54,7 @@ internal static class SequencerRenderer
             index++;
         }
 
+        token.ThrowIfCancellationRequested();
         using var image = surface.Snapshot();
         using var encoded = image.Encode(SKEncodedImageFormat.Png, 100);
         return encoded?.ToArray();
