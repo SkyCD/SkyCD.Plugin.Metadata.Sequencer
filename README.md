@@ -74,9 +74,15 @@ not as separate properties.
 
 ### Previews
 
-The module and project sides render a 512 by 384 pixel PNG thumbnail that lists the
-title, the application, the collected values and up to 30 names. It is stored as the
-file thumbnail. MIDI files get metadata only, no preview.
+MIDI, module and project files render a 512 by 384 pixel PNG structure thumbnail
+stored as the file thumbnail. MIDI previews list the available format, division,
+tempo, time and key signatures, track count, instrument names, note count and
+duration. Track and instrument names appear below the facts, with at most 30 names
+of 120 characters each. No notes are drawn or played; MIDI parsing is capped at
+250,000 events and honors cancellation. Event-limited scans show the available
+facts without note count or duration; malformed or physically truncated files may
+be skipped without a preview. Module and project previews list the title,
+application, collected values and up to 30 names.
 
 ### Not supported
 

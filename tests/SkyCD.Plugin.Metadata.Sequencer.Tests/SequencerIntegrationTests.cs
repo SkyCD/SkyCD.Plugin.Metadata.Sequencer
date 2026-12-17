@@ -89,6 +89,118 @@ public sealed class SequencerIntegrationTests
         Assert.Equal(0.5, (double)facts[KnownPropertyKeys.Duration]);
     }
 
+    [Theory]
+    [InlineData(".mid")]
+    [InlineData(".midi")]
+    [InlineData(".kar")]
+    [InlineData(".rmi")]
+    public async Task MidiPreviewPublishesOnlyThumbnailAndPreservesMetadata(string extension)
+    {
+        var bytes = MidiFixture([
+            MidiName("Fixture song"),
+            new byte[] { 0, 255, 81, 3, 7, 161, 32, 0, 255, 88, 4, 4, 2, 24, 8, 0, 255, 89, 2, 0, 0 },
+            MidiName("Piano", 4),
+            new byte[] { 0, 0x90, 60, 100, 0x83, 0x60, 0x80, 60, 0 }
+        ]);
+        if (extension == ".rmi")
+        {
+            var wrapped = new byte[20 + bytes.Length + (bytes.Length & 1)];
+            "RIFF"u8.CopyTo(wrapped);
+            BinaryPrimitives.WriteInt32LittleEndian(wrapped.AsSpan(4), wrapped.Length - 8);
+            "RMIDdata"u8.CopyTo(wrapped.AsSpan(8));
+            BinaryPrimitives.WriteInt32LittleEndian(wrapped.AsSpan(16), bytes.Length);
+            bytes.CopyTo(wrapped, 20);
+            bytes = wrapped;
+        }
+
+        var metadata = await Extract(new SequencerMidiMetadataPlugin(), extension, bytes);
+        Assert.Equal("Fixture song", metadata["Title"]);
+        Assert.Equal("Piano", metadata["InstrumentNames"]);
+        Assert.Equal("C major", metadata["KeySignature"]);
+        Assert.Equal("4/4", metadata["TimeSignature"]);
+        Assert.Equal(1L, metadata["NoteCount"]);
+        Assert.Equal(0.5, metadata[KnownPropertyKeys.Duration]);
+        var preview = await Gather(new SequencerMidiPreviewPlugin(), extension, bytes);
+        Assert.Equal(new[] { KnownPropertyKeys.Thumbnail }, preview.Keys);
+        await AssertPreview(new SequencerMidiPreviewPlugin(), extension, bytes);
+
+        using var input = new MetadataGatheringInput("fixture" + extension, new MemoryStream(bytes, writable: false));
+        await new SequencerMidiPreviewPlugin().GatherAsync(MetadataTarget.Text("fixture"), metadata, input, CancellationToken.None);
+        metadata.Remove(KnownPropertyKeys.Thumbnail);
+        Assert.Equal(await Extract(new SequencerMidiMetadataPlugin(), extension, bytes), metadata);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task MidiPreviewHandlesMultipleTracks(int format)
+    {
+        var first = MidiFixture([MidiName("First track")]);
+        var second = MidiFixture([MidiName("Second track")]);
+        BinaryPrimitives.WriteUInt16BigEndian(first.AsSpan(8), (ushort)format);
+        BinaryPrimitives.WriteUInt16BigEndian(first.AsSpan(10), 2);
+        byte[] bytes = [.. first, .. second[14..]];
+        var metadata = await Extract(new SequencerMidiMetadataPlugin(), ".mid", bytes);
+        Assert.Equal(2L, metadata["TrackCount"]);
+        Assert.Equal(2L, metadata["DeclaredTrackCount"]);
+        await AssertPreview(new SequencerMidiPreviewPlugin(), ".mid", bytes);
+    }
+
+    [Fact]
+    public async Task MidiPreviewCapsNamesAndText()
+    {
+        var names = Enumerable.Range(0, 30).Select(index => MidiName($"Track {index}"));
+        var bounded = (await Gather(new SequencerMidiPreviewPlugin(), ".mid", MidiFixture(names)))[KnownPropertyKeys.Thumbnail];
+        var extra = (await Gather(new SequencerMidiPreviewPlugin(), ".mid",
+            MidiFixture(names.Append(MidiName("Not displayed")))))[KnownPropertyKeys.Thumbnail];
+        Assert.Equal((byte[])bounded, (byte[])extra);
+
+        var prefix = new string('A', 120);
+        bounded = (await Gather(new SequencerMidiPreviewPlugin(), ".mid", MidiFixture([MidiName(prefix)])))[KnownPropertyKeys.Thumbnail];
+        extra = (await Gather(new SequencerMidiPreviewPlugin(), ".mid", MidiFixture([MidiName(prefix + "extra")])))[KnownPropertyKeys.Thumbnail];
+        Assert.Equal((byte[])bounded, (byte[])extra);
+        await AssertPreview(new SequencerMidiPreviewPlugin(), ".mid", MidiFixture([]));
+    }
+
+    [Fact]
+    public async Task MidiPreviewSkipsInvalidAndPhysicallyTruncatedFiles()
+    {
+        var plugin = new SequencerMidiPreviewPlugin();
+        var valid = MidiFixture([]);
+        Assert.Empty(await Gather(plugin, ".mid", valid[..^1]));
+        Assert.Empty(await Gather(plugin, ".mid", "not MIDI"u8.ToArray()));
+        Assert.Empty(await Gather(plugin, ".rmi", "RIFF"u8.ToArray()));
+        Assert.Empty(await Gather(plugin, ".mid", new byte[16 * 1024 * 1024 + 1]));
+        using var unsupported = new MetadataGatheringInput("fixture.txt", new MemoryStream(valid));
+        Assert.False(plugin.IsSupported(unsupported));
+    }
+
+    [Fact]
+    public async Task MidiPreviewHonorsCancellationWithoutPublishingThumbnail()
+    {
+        var properties = new Dictionary<string, object>();
+        using var input = new MetadataGatheringInput("fixture.mid", new MemoryStream(MidiFixture([])));
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new SequencerMidiPreviewPlugin().GatherAsync(
+            MetadataTarget.Text("fixture.mid"), properties, input, cancellation.Token));
+        Assert.Empty(properties);
+    }
+
+    private static byte[] MidiName(string name, byte kind = 3)
+    {
+        var text = Encoding.ASCII.GetBytes(name);
+        return [0, 255, kind, (byte)text.Length, .. text];
+    }
+
+    private static byte[] MidiFixture(IEnumerable<byte[]> events)
+    {
+        var track = events.SelectMany(value => value).Concat(new byte[] { 0, 255, 47, 0 }).ToArray();
+        var header = Convert.FromHexString("4D546864000000060000000101E04D54726B00000000");
+        BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(18), track.Length);
+        return [.. header, .. track];
+    }
+
     [Fact]
     public async Task MidiEventLimitKeepsHeaderFacts()
     {
@@ -100,6 +212,7 @@ public sealed class SequencerIntegrationTests
         Assert.Equal(1, (long)facts["TrackCount"]);
         Assert.DoesNotContain("NoteCount", facts.Keys);
         Assert.DoesNotContain(KnownPropertyKeys.Duration, facts.Keys);
+        await AssertPreview(new SequencerMidiPreviewPlugin(), ".mid", [.. header, .. events, 0, 255, 47, 0]);
     }
 
     [Fact]

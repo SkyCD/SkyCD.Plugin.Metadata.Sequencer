@@ -65,6 +65,17 @@ internal static class MidiReader
                     }
 
                     current.Events.Add(midi.Event);
+                    if (facts.Names.Count < 30)
+                    {
+                        var previewName = midi.Event switch
+                        {
+                            SequenceTrackNameEvent name => name.Text,
+                            InstrumentNameEvent instrument => instrument.Text,
+                            _ => null
+                        };
+                        if (previewName is not null)
+                            facts.AddNames([previewName], 1);
+                    }
                     switch (midi.Event)
                     {
                         case SequenceTrackNameEvent name:
