@@ -125,7 +125,7 @@ public sealed class SequencerIntegrationTests
         await AssertPreview(new SequencerMidiPreviewPlugin(), extension, bytes);
 
         using var input = new MetadataGatheringInput("fixture" + extension, new MemoryStream(bytes, writable: false));
-        await new SequencerMidiPreviewPlugin().GatherAsync(MetadataTarget.Text("fixture"), metadata, input, CancellationToken.None);
+        await new SequencerMidiPreviewPlugin().GatherAsync(input, metadata, CancellationToken.None);
         metadata.Remove(KnownPropertyKeys.Thumbnail);
         Assert.Equal(await Extract(new SequencerMidiMetadataPlugin(), extension, bytes), metadata);
     }
@@ -182,8 +182,7 @@ public sealed class SequencerIntegrationTests
         using var input = new MetadataGatheringInput("fixture.mid", new MemoryStream(MidiFixture([])));
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new SequencerMidiPreviewPlugin().GatherAsync(
-            MetadataTarget.Text("fixture.mid"), properties, input, cancellation.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new SequencerMidiPreviewPlugin().GatherAsync(input, properties, cancellation.Token));
         Assert.Empty(properties);
     }
 
@@ -353,9 +352,8 @@ public sealed class SequencerIntegrationTests
         var properties = new Dictionary<string, object>();
         var name = "fixture" + extension;
         using var input = new MetadataGatheringInput(name, new MemoryStream(bytes, writable: false));
-        var target = MetadataTarget.Text(name);
         Assert.True(plugin.IsSupported(input));
-        await plugin.GatherAsync(target, properties, input, CancellationToken.None);
+        await plugin.GatherAsync(input, properties, CancellationToken.None);
         return properties;
     }
 }
