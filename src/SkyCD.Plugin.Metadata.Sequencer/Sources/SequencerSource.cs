@@ -1,11 +1,11 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System.Xml;
 using Melanchall.DryWetMidi.Common;
 using SkyCD.Plugin.Metadata.Sequencer.Exceptions;
 using SkyCD.Plugin.Metadata.Sequencer.Export;
 using SkyCD.Plugin.Metadata.Sequencer.Models;
 using SkyCD.Plugin.Metadata.Sequencer.Parsing;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 
 namespace SkyCD.Plugin.Metadata.Sequencer.Sources;
 
