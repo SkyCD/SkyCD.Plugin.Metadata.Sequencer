@@ -1,8 +1,8 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Text;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkiaSharp;
 using Xunit;
 
@@ -326,14 +326,14 @@ public sealed class SequencerIntegrationTests
         return output.ToArray();
     }
 
-    private static async Task<Dictionary<string, object>> Extract(IMetadataGatherer plugin, string extension, byte[] bytes)
+    private static async Task<Dictionary<string, object>> Extract(IMetadataGathererCapability plugin, string extension, byte[] bytes)
     {
         Assert.Equal(10, plugin.GatheringPriority);
 
         return await Gather(plugin, extension, bytes);
     }
 
-    private static async Task AssertPreview(IMetadataGatherer plugin, string extension, byte[] bytes)
+    private static async Task AssertPreview(IMetadataGathererCapability plugin, string extension, byte[] bytes)
     {
         Assert.Equal(10, plugin.GatheringPriority);
 
@@ -347,7 +347,7 @@ public sealed class SequencerIntegrationTests
         Assert.Equal(384, image.Height);
     }
 
-    private static async Task<Dictionary<string, object>> Gather(IMetadataGatherer plugin, string extension, byte[] bytes)
+    private static async Task<Dictionary<string, object>> Gather(IMetadataGathererCapability plugin, string extension, byte[] bytes)
     {
         var properties = new Dictionary<string, object>();
         var name = "fixture" + extension;

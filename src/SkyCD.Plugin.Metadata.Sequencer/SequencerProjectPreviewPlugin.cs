@@ -1,10 +1,10 @@
 using SkyCD.Plugin.Metadata.Sequencer.Models;
 using SkyCD.Plugin.Metadata.Sequencer.Sources;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 
 namespace SkyCD.Plugin.Metadata.Sequencer;
 
-public sealed class SequencerProjectPreviewPlugin : IMetadataGatherer
+public sealed class SequencerProjectPreviewPlugin : IMetadataGathererCapability
 {
     public string SourceId => "skycd.sequencer.preview";
     public string DisplayName => "Sequencer Project Preview";
